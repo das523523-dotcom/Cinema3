@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>CINEMATIC | Released & Upcoming Movies (Sorted by Rating)</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&amp;family=Inter:wght@300;400;500;600&amp;display=swap"
+        rel="stylesheet" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
+        rel="stylesheet" />
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        surface: "#131313",
+                        "surface-container": "#1f1f1f",
+                        "surface-container-high": "#2a2a2a",
+                        "surface-container-highest": "#353535",
+                        "on-surface": "#e2e2e2",
+                        "on-surface-variant": "#e9bcb6",
+                        primary: "#ffb4aa",
+                        "primary-container": "#e50914",
+                        "on-primary-container": "#fff7f6",
+                        "outline-variant": "#5e3f3b",
+                    },
+                    fontFamily: {
+                        headline: ["Manrope"],
+                        body: ["Inter"],
+                    },
+                },
+            },
+        }
+    </script>
+    <style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+
+        .hero-gradient {
+            background: linear-gradient(to top, #131313 0%, rgba(19, 19, 19, 0.8) 40%, transparent 100%);
+        }
+
+        .card-reveal {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-parent:hover .card-reveal {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .app-btn {
+            transition: all 0.2s ease;
+        }
+
+        .app-btn:hover {
+            background: #e50914;
+            color: white;
+            border-color: #e50914;
+        }
+
+        .free-badge {
+            background: #10b981;
+            font-size: 0.6rem;
+            font-weight: bold;
+            padding: 0.15rem 0.4rem;
+            border-radius: 9999px;
+            color: white;
+            margin-left: 0.3rem;
+        }
+
+        .lang-badge {
+            background: #2d3748;
+            font-size: 0.6rem;
+            padding: 0.15rem 0.4rem;
+            border-radius: 9999px;
+            color: #cbd5e0;
+            margin-left: 0.3rem;
+        }
+
+        .tab-active {
+            background: #e50914;
+            color: white;
+        }
+
+        .tab-inactive {
+            background: #2a2a2a;
+            color: #e2e2e2;
+        }
+
+        .tab-inactive:hover {
+            background: #3a3a4a;
+        }
+    </style>
+</head>
+
+<body class="bg-surface text-on-surface font-body">
+    <!-- Top Navigation Bar -->
+    <nav
+        class="fixed top-0 w-full z-50 bg-surface/60 backdrop-blur-md flex justify-between items-center px-4 md:px-8 py-4">
+        <div class="flex items-center gap-8">
+            <span class="text-2xl font-black tracking-tighter text-[#E50914] uppercase font-headline">CINEMATIC</span>
+            <div class="hidden lg:flex items-center gap-6">
+                <a class="text-on-surface font-bold border-b-2 border-[#E50914] pb-1" href="#">Movies</a>
+                <a class="text-on-surface-variant hover:text-on-surface transition-colors" href="#">TV Shows</a>
+                <a class="text-on-surface-variant hover:text-on-surface transition-colors" href="#">New & Popular</a>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <div
+                class="hidden md:flex items-center gap-2 text-on-surface-variant text-sm font-mono bg-surface-container-high/40 px-3 py-1.5 rounded-full">
+                <span class="material-symbols-outlined text-base">schedule</span>
+                <span id="liveClock">--:--:--</span>
+            </div>
+            <button id="manualRefreshBtn" class="p-2 hover:bg-[#353535]/50 rounded-full transition-all active:scale-90">
+                <span class="material-symbols-outlined">refresh</span>
+            </button>
+            <div class="w-8 h-8 rounded bg-surface-container-highest overflow-hidden">
+                <img alt="User" src="https://via.placeholder.com/32x32?text=U" />
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="relative h-[600px] md:h-[800px] w-full flex items-center overflow-hidden">
+            <div class="absolute inset-0 z-0">
+                <img class="w-full h-full object-cover" alt="cinematic background"
+                    src="https://image.tmdb.org/t/p/original/8b8R8l88Qje9dnbOE6PY0Q8tyMD.jpg" />
+                <div class="absolute inset-0 hero-gradient"></div>
+            </div>
+            <div class="relative z-10 px-4 md:px-16 max-w-4xl">
+                <h1 class="text-5xl md:text-7xl font-black font-headline tracking-tighter mb-6 leading-none">
+                    FREE MOVIE <br /><span class="text-[#E50914]">STREAMING</span>
+                </h1>
+                <p class="text-on-surface-variant text-lg md:text-xl max-w-xl mb-8">
+                    Watch released & upcoming movies from all languages. Sorted by rating. Free on Bilibili.
+                </p>
+            </div>
+        </section>
+
+        <!-- Content Grid Section -->
+        <section class="px-4 md:px-8 -mt-24 relative z-20 space-y-24">
+            <div class="flex flex-col lg:flex-row gap-8">
+                <!-- Movies Grid with Tabs -->
+                <div class="flex-1">
+                    <!-- Tab Buttons -->
+                    <div class="flex gap-4 mb-6">
+                        <button id="tabReleasedBtn"
+                            class="px-6 py-2 rounded-full font-bold text-sm tab-active transition-all">Released (Now
+                            Playing)</button>
+                        <button id="tabUpcomingBtn"
+                            class="px-6 py-2 rounded-full font-bold text-sm tab-inactive transition-all">Upcoming</button>
+                    </div>
+
+                    <!-- Released Movies Container -->
+                    <div id="releasedContainer">
+                        <div id="releasedGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
+                            <div class="col-span-full text-center py-10 text-on-surface-variant">Loading released
+                                movies...</div>
+                        </div>
+                        <div class="flex justify-center mt-8">
+                            <button id="loadMoreReleasedBtn"
+                                class="px-12 py-4 bg-surface-container-highest/20 hover:bg-surface-container-highest/40 text-on-surface font-black uppercase tracking-[0.3em] rounded border border-outline-variant/30 transition-all">
+                                Load More Released
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Upcoming Movies Container (hidden initially) -->
+                    <div id="upcomingContainer" class="hidden">
+                        <div id="upcomingGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
+                            <div class="col-span-full text-center py-10 text-on-surface-variant">Loading upcoming
+                                movies...</div>
+                        </div>
+                        <div class="flex justify-center mt-8">
+                            <button id="loadMoreUpcomingBtn"
+                                class="px-12 py-4 bg-surface-container-highest/20 hover:bg-surface-container-highest/40 text-on-surface font-black uppercase tracking-[0.3em] rounded border border-outline-variant/30 transition-all">
+                                Load More Upcoming
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Movie News -->
+                <div class="lg:w-80 xl:w-96">
+                    <div
+                        class="bg-surface-container/60 backdrop-blur-sm rounded-2xl border border-outline-variant/20 p-5 sticky top-28">
+                        <h2 class="text-xl font-headline font-bold flex items-center gap-2 mb-4">
+                            <span class="material-symbols-outlined text-[#E50914]">newspaper</span>
+                            Movie News
+                        </h2>
+                        <div id="newsList" class="space-y-4 max-h-[500px] overflow-y-auto">
+                            <div class="text-center py-6">Loading headlines...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-[#0e0e0e] w-full py-12 px-8 mt-16">
+        <div class="max-w-6xl mx-auto text-center">
+            <p class="text-on-surface-variant text-xs">
+                🔍 Click the Bilibili button to search for the movie (free, no registration).<br />
+                This product uses the TMDB API but is not endorsed or certified by TMDB.<br />
+                Released: Now Playing in theaters. Upcoming: Future releases. Sorted by rating (highest first).
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // ======================= TMDB API KEY =======================
+        const TMDB_API_KEY = '9d5a5eb4a5ba430d8cd2144d2e40e3c7';
+        // ==========================================================
+
+        const BASE_URL = 'https://api.themoviedb.org/3';
+        const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/w500';
+
+        const NEWS_RSS_URL = 'https://www.empireonline.com/movies/rss';
+        const RSS2JSON_PROXY = 'https://api.rss2json.com/v1/api.json?rss_url=';
+
+        // State for released movies
+        let releasedMovies = [];
+        let releasedPage = 1;
+        let releasedTotalPages = 1;
+        let isLoadingReleased = false;
+
+        // State for upcoming movies
+        let upcomingMovies = [];
+        let upcomingPage = 1;
+        let upcomingTotalPages = 1;
+        let isLoadingUpcoming = false;
+
+        let currentTab = 'released'; // 'released' or 'upcoming'
+
+        // DOM elements
+        const releasedContainer = document.getElementById('releasedContainer');
+        const upcomingContainer = document.getElementById('upcomingContainer');
+        const releasedGrid = document.getElementById('releasedGrid');
+        const upcomingGrid = document.getElementById('upcomingGrid');
+        const tabReleasedBtn = document.getElementById('tabReleasedBtn');
+        const tabUpcomingBtn = document.getElementById('tabUpcomingBtn');
+        const loadMoreReleasedBtn = document.getElementById('loadMoreReleasedBtn');
+        const loadMoreUpcomingBtn = document.getElementById('loadMoreUpcomingBtn');
+        const manualRefreshBtn = document.getElementById('manualRefreshBtn');
+        const newsListDiv = document.getElementById('newsList');
+        const liveClockSpan = document.getElementById('liveClock');
+
+        // Live Clock
+        function updateClock() {
+            const now = new Date();
+            liveClockSpan.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // ======================= BILIBILI LINK =======================
+        function openBilibili(title) {
+            const query = encodeURIComponent(title);
+            window.open(`https://search.bilibili.com/all?keyword=${query}`, '_blank', 'noopener,noreferrer');
+        }
+
+        // Language name mapping
+        const languageNames = {
+            'bn': 'Bengali', 'hi': 'Hindi', 'te': 'Telugu', 'ta': 'Tamil', 'ml': 'Malayalam',
+            'kn': 'Kannada', 'pa': 'Punjabi', 'en': 'English', 'ja': 'Japanese', 'ko': 'Korean',
+            'fr': 'French', 'es': 'Spanish', 'de': 'German', 'it': 'Italian', 'zh': 'Chinese'
+        };
+        function getLanguageDisplay(langCode) {
+            return languageNames[langCode] || langCode.toUpperCase();
+        }
+
+        // Create movie card
+        function createMovieCard(movie) {
+            const posterPath = movie.poster_path ? `${IMAGE_BASE_URL}${movie.poster_path}` : 'https://via.placeholder.com/300x450?text=No+Poster';
+            const title = movie.title;
+            const year = movie.release_date ? movie.release_date.split('-')[0] : 'N/A';
+            const rating = movie.vote_average ? movie.vote_average.toFixed(1) : '?';
+            const overview = movie.overview || 'No description available.';
+            const lang = getLanguageDisplay(movie.original_language);
+
+            const card = document.createElement('div');
+            card.className = 'card-parent group relative aspect-[2/3] rounded-xl overflow-hidden bg-surface-container shadow-2xl transition-all duration-500 hover:z-30 hover:-translate-y-2';
+            card.innerHTML = `
+      <img src="${posterPath}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="${title}">
+      <div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-transparent to-transparent opacity-60"></div>
+      <div class="card-reveal opacity-0 translate-y-4 absolute inset-0 bg-surface-container-lowest/95 p-4 flex flex-col justify-end overflow-y-auto">
+        <div class="flex justify-between items-start mb-2">
+          <div>
+            <span class="text-xs text-[#E50914] font-bold">${year}</span>
+            <span class="lang-badge">${lang}</span>
+          </div>
+          <div class="flex items-center gap-1 text-yellow-500">
+            <span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">star</span>
+            <span class="text-xs font-bold">${rating}</span>
+          </div>
+        </div>
+        <h3 class="text-base font-headline font-black mb-1 leading-tight">${title}</h3>
+        <p class="text-xs text-on-surface-variant mb-3 line-clamp-2">${overview.substring(0, 80)}...</p>
+        <button onclick="openBilibili('${title.replace(/'/g, "\\'")}')" class="app-btn w-full text-center py-2 text-sm font-bold rounded-full bg-primary-container text-white border border-primary-container/50 hover:bg-[#e50914] transition">
+          🎬 Watch on Bilibili <span class="free-badge">FREE</span>
+        </button>
+      </div>
+    `;
+            return card;
+        }
+
+        window.openBilibili = openBilibili;
+
+        // Render released movies sorted by rating
+        function renderReleased() {
+            const sorted = [...releasedMovies].sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0));
+            releasedGrid.innerHTML = '';
+            if (sorted.length === 0) {
+                releasedGrid.innerHTML = '<div class="col-span-full text-center py-10">No released movies found.</div>';
+                return;
+            }
+            sorted.forEach(movie => releasedGrid.appendChild(createMovieCard(movie)));
+        }
+
+        // Render upcoming movies sorted by rating
+        function renderUpcoming() {
+            const sorted = [...upcomingMovies].sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0));
+            upcomingGrid.innerHTML = '';
+            if (sorted.length === 0) {
+                upcomingGrid.innerHTML = '<div class="col-span-full text-center py-10">No upcoming movies found.</div>';
+                return;
+            }
+            sorted.forEach(movie => upcomingGrid.appendChild(createMovieCard(movie)));
+        }
+
+        // Fetch released movies (now_playing)
+        async function fetchReleased(page = 1, append = true) {
+            if (isLoadingReleased) return;
+            isLoadingReleased = true;
+            loadMoreReleasedBtn.disabled = true;
+            loadMoreReleasedBtn.textContent = 'Loading...';
+
+            try {
+                const url = `${BASE_URL}/movie/now_playing?api_key=${TMDB_API_KEY}&language=en-US&page=${page}`;
+                const res = await fetch(url);
+                const data = await res.json();
+                const movies = data.results || [];
+
+                if (append) {
+                    releasedMovies = [...releasedMovies, ...movies];
+                } else {
+                    releasedMovies = movies;
+                    releasedPage = 1;
+                }
+                releasedTotalPages = data.total_pages;
+
+                renderReleased();
+            } catch (err) {
+                console.error('Released fetch error:', err);
+                if (!append) releasedGrid.innerHTML = '<div class="col-span-full text-center py-10">Failed to load released movies.</div>';
+            } finally {
+                isLoadingReleased = false;
+                loadMoreReleasedBtn.disabled = false;
+                if (releasedPage >= releasedTotalPages) {
+                    loadMoreReleasedBtn.disabled = true;
+                    loadMoreReleasedBtn.textContent = 'No More';
+                } else {
+                    loadMoreReleasedBtn.textContent = 'Load More Released';
+                }
+            }
+        }
+
+        // Fetch upcoming movies (upcoming)
+        async function fetchUpcoming(page = 1, append = true) {
+            if (isLoadingUpcoming) return;
+            isLoadingUpcoming = true;
+            loadMoreUpcomingBtn.disabled = true;
+            loadMoreUpcomingBtn.textContent = 'Loading...';
+
+            try {
+                const url = `${BASE_URL}/movie/upcoming?api_key=${TMDB_API_KEY}&language=en-US&page=${page}`;
+                const res = await fetch(url);
+                const data = await res.json();
+                const movies = data.results || [];
+
+                if (append) {
+                    upcomingMovies = [...upcomingMovies, ...movies];
+                } else {
+                    upcomingMovies = movies;
+                    upcomingPage = 1;
+                }
+                upcomingTotalPages = data.total_pages;
+
+                renderUpcoming();
+            } catch (err) {
+                console.error('Upcoming fetch error:', err);
+                if (!append) upcomingGrid.innerHTML = '<div class="col-span-full text-center py-10">Failed to load upcoming movies.</div>';
+            } finally {
+                isLoadingUpcoming = false;
+                loadMoreUpcomingBtn.disabled = false;
+                if (upcomingPage >= upcomingTotalPages) {
+                    loadMoreUpcomingBtn.disabled = true;
+                    loadMoreUpcomingBtn.textContent = 'No More';
+                } else {
+                    loadMoreUpcomingBtn.textContent = 'Load More Upcoming';
+                }
+            }
+        }
+
+        // Switch tab
+        function switchTab(tab) {
+            currentTab = tab;
+            if (tab === 'released') {
+                releasedContainer.classList.remove('hidden');
+                upcomingContainer.classList.add('hidden');
+                tabReleasedBtn.classList.add('tab-active');
+                tabReleasedBtn.classList.remove('tab-inactive');
+                tabUpcomingBtn.classList.add('tab-inactive');
+                tabUpcomingBtn.classList.remove('tab-active');
+                // If no movies loaded yet, load them
+                if (releasedMovies.length === 0) fetchReleased(1, false);
+            } else {
+                releasedContainer.classList.add('hidden');
+                upcomingContainer.classList.remove('hidden');
+                tabUpcomingBtn.classList.add('tab-active');
+                tabUpcomingBtn.classList.remove('tab-inactive');
+                tabReleasedBtn.classList.add('tab-inactive');
+                tabReleasedBtn.classList.remove('tab-active');
+                if (upcomingMovies.length === 0) fetchUpcoming(1, false);
+            }
+        }
+
+        // Load more for released
+        function loadMoreReleased() {
+            if (releasedPage < releasedTotalPages && !isLoadingReleased) {
+                releasedPage++;
+                fetchReleased(releasedPage, true);
+            }
+        }
+
+        // Load more for upcoming
+        function loadMoreUpcoming() {
+            if (upcomingPage < upcomingTotalPages && !isLoadingUpcoming) {
+                upcomingPage++;
+                fetchUpcoming(upcomingPage, true);
+            }
+        }
+
+        // Refresh both tabs and news
+        async function refreshAll() {
+            // Reset released
+            releasedMovies = [];
+            releasedPage = 1;
+            releasedTotalPages = 1;
+            // Reset upcoming
+            upcomingMovies = [];
+            upcomingPage = 1;
+            upcomingTotalPages = 1;
+
+            // Reload current tab
+            if (currentTab === 'released') {
+                await fetchReleased(1, false);
+            } else {
+                await fetchUpcoming(1, false);
+            }
+            // Preload the other tab in background (reset and load)
+            if (currentTab === 'released') {
+                fetchUpcoming(1, false);
+            } else {
+                fetchReleased(1, false);
+            }
+            await fetchNews();
+        }
+
+        // News fetching
+        async function fetchNews() {
+            try {
+                const proxyUrl = `${RSS2JSON_PROXY}${encodeURIComponent(NEWS_RSS_URL)}`;
+                const response = await fetch(proxyUrl);
+                const data = await response.json();
+                if (data.status === 'ok' && data.items) {
+                    const items = data.items.slice(0, 6);
+                    newsListDiv.innerHTML = '';
+                    items.forEach(item => {
+                        const newsItem = document.createElement('div');
+                        newsItem.className = 'border-b border-outline-variant/20 pb-3 last:border-0';
+                        newsItem.innerHTML = `
+            <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="block hover:opacity-80">
+              <h4 class="text-sm font-semibold leading-tight">${item.title}</h4>
+              <p class="text-xs text-on-surface-variant mt-1">${new Date(item.pubDate).toLocaleDateString()}</p>
+            </a>
+          `;
+                        newsListDiv.appendChild(newsItem);
+                    });
+                }
+            } catch (err) {
+                console.error('News error:', err);
+                newsListDiv.innerHTML = '<div class="text-xs">Could not load news.</div>';
+            }
+        }
+
+        // Event listeners
+        tabReleasedBtn.addEventListener('click', () => switchTab('released'));
+        tabUpcomingBtn.addEventListener('click', () => switchTab('upcoming'));
+        loadMoreReleasedBtn.addEventListener('click', loadMoreReleased);
+        loadMoreUpcomingBtn.addEventListener('click', loadMoreUpcoming);
+        manualRefreshBtn.addEventListener('click', refreshAll);
+
+        // Auto-refresh movies every 30 minutes (reload current tab)
+        setInterval(() => {
+            if (currentTab === 'released') {
+                releasedMovies = [];
+                releasedPage = 1;
+                releasedTotalPages = 1;
+                fetchReleased(1, false);
+            } else {
+                upcomingMovies = [];
+                upcomingPage = 1;
+                upcomingTotalPages = 1;
+                fetchUpcoming(1, false);
+            }
+        }, 30 * 60 * 1000);
+        setInterval(fetchNews, 10 * 60 * 1000);
+
+        // Initial load
+        fetchReleased(1, false);
+        fetchUpcoming(1, false); // preload in background
+        fetchNews();
+    </script>
+</body>
+
+</html>
