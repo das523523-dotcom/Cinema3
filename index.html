@@ -1,43 +1,21 @@
 <!DOCTYPE html>
-<html class="dark" lang="en">
+<html lang="en">
 
 <head>
-    <meta charset="utf-8" />
-    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
-    <title>CINEMATIC | Released & Upcoming Movies (Sorted by Rating)</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>CINEMATIC 2.0 | TMDB + OMDb (Bengali Fallback) + Trailers</title>
     <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
     <link
-        href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&amp;family=Inter:wght@300;400;500;600&amp;display=swap"
-        rel="stylesheet" />
-    <link
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap"
-        rel="stylesheet" />
-    <script>
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        surface: "#131313",
-                        "surface-container": "#1f1f1f",
-                        "surface-container-high": "#2a2a2a",
-                        "surface-container-highest": "#353535",
-                        "on-surface": "#e2e2e2",
-                        "on-surface-variant": "#e9bcb6",
-                        primary: "#ffb4aa",
-                        "primary-container": "#e50914",
-                        "on-primary-container": "#fff7f6",
-                        "outline-variant": "#5e3f3b",
-                    },
-                    fontFamily: {
-                        headline: ["Manrope"],
-                        body: ["Inter"],
-                    },
-                },
-            },
-        }
-    </script>
+        href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;700;800&family=Inter:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet">
     <style>
+        body {
+            transition: background-color 0.3s, color 0.3s;
+        }
+
         .material-symbols-outlined {
             font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
             vertical-align: middle;
@@ -98,438 +76,556 @@
         .tab-inactive:hover {
             background: #3a3a4a;
         }
+
+        .skeleton {
+            background: linear-gradient(90deg, #2a2a2a 25%, #353535 50%, #2a2a2a 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+
+        @keyframes loading {
+            0% {
+                background-position: 200% 0;
+            }
+
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(5px);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            max-width: 90vw;
+            max-height: 90vh;
+            overflow-y: auto;
+            background: #1f1f1f;
+            border-radius: 1rem;
+            padding: 1.5rem;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            cursor: pointer;
+            background: #e50914;
+            border-radius: 9999px;
+            width: 2rem;
+            height: 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        body.light {
+            background-color: #f5f5f5;
+            color: #1f1f1f;
+        }
+
+        body.light .bg-surface {
+            background-color: #f5f5f5;
+        }
+
+        body.light .bg-surface-container {
+            background-color: #ffffff;
+        }
+
+        body.light .text-on-surface {
+            color: #1f1f1f;
+        }
+
+        body.light .text-on-surface-variant {
+            color: #4a4a4a;
+        }
+
+        .source-badge {
+            font-size: 0.6rem;
+            padding: 0.1rem 0.4rem;
+            border-radius: 9999px;
+            background: #3b82f6;
+            color: white;
+            margin-left: 0.3rem;
+        }
+
+        .source-badge.imdb {
+            background: #f5c518;
+            color: black;
+        }
     </style>
 </head>
 
 <body class="bg-surface text-on-surface font-body">
-    <!-- Top Navigation Bar -->
+    <!-- Top Navigation -->
     <nav
-        class="fixed top-0 w-full z-50 bg-surface/60 backdrop-blur-md flex justify-between items-center px-4 md:px-8 py-4">
-        <div class="flex items-center gap-8">
-            <span class="text-2xl font-black tracking-tighter text-[#E50914] uppercase font-headline">CINEMATIC</span>
-            <div class="hidden lg:flex items-center gap-6">
-                <a class="text-on-surface font-bold border-b-2 border-[#E50914] pb-1" href="#">Movies</a>
-                <a class="text-on-surface-variant hover:text-on-surface transition-colors" href="#">TV Shows</a>
-                <a class="text-on-surface-variant hover:text-on-surface transition-colors" href="#">New & Popular</a>
+        class="fixed top-0 w-full z-50 bg-surface/60 backdrop-blur-md flex flex-wrap justify-between items-center px-4 md:px-8 py-4 gap-2">
+        <div class="flex items-center gap-4">
+            <span class="text-2xl font-black tracking-tighter text-[#E50914] uppercase font-headline">CINEMATIC
+                2.0</span>
+            <div class="hidden md:flex gap-4">
+                <button id="tabReleasedBtn"
+                    class="tab-active px-4 py-1 rounded-full text-sm font-bold">Released</button>
+                <button id="tabUpcomingBtn"
+                    class="tab-inactive px-4 py-1 rounded-full text-sm font-bold">Upcoming</button>
+                <button id="tabWatchlistBtn"
+                    class="tab-inactive px-4 py-1 rounded-full text-sm font-bold">Watchlist</button>
             </div>
         </div>
-        <div class="flex items-center gap-4">
-            <div
-                class="hidden md:flex items-center gap-2 text-on-surface-variant text-sm font-mono bg-surface-container-high/40 px-3 py-1.5 rounded-full">
-                <span class="material-symbols-outlined text-base">schedule</span>
-                <span id="liveClock">--:--:--</span>
+        <div class="flex items-center gap-3 flex-wrap">
+            <div class="relative">
+                <input type="text" id="searchInput" placeholder="Search movies..."
+                    class="bg-surface-container-low border-none rounded-full px-4 py-1.5 text-sm focus:ring-1 focus:ring-outline-variant w-40 md:w-56 text-on-surface">
+                <span
+                    class="material-symbols-outlined absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-variant text-base cursor-pointer"
+                    id="searchBtn">search</span>
             </div>
-            <button id="manualRefreshBtn" class="p-2 hover:bg-[#353535]/50 rounded-full transition-all active:scale-90">
-                <span class="material-symbols-outlined">refresh</span>
-            </button>
-            <div class="w-8 h-8 rounded bg-surface-container-highest overflow-hidden">
-                <img alt="User" src="https://via.placeholder.com/32x32?text=U" />
-            </div>
+            <button id="filterBtn" class="p-2 hover:bg-[#353535]/50 rounded-full transition-all" title="Filters"><span
+                    class="material-symbols-outlined">tune</span></button>
+            <button id="bengaliModeBtn" class="p-2 hover:bg-[#353535]/50 rounded-full transition-all"
+                title="Bengali Mode (TMDB + OMDb)"><span class="material-symbols-outlined">translate</span></button>
+            <button id="themeToggle" class="p-2 hover:bg-[#353535]/50 rounded-full transition-all"><span
+                    class="material-symbols-outlined">dark_mode</span></button>
+            <button id="manualRefreshBtn" class="p-2 hover:bg-[#353535]/50 rounded-full transition-all"><span
+                    class="material-symbols-outlined">refresh</span></button>
+            <div class="w-8 h-8 rounded bg-surface-container-highest overflow-hidden"><img alt="User"
+                    src="https://via.placeholder.com/32x32?text=U" /></div>
         </div>
     </nav>
 
-    <main>
-        <!-- Hero Section -->
-        <section class="relative h-[600px] md:h-[800px] w-full flex items-center overflow-hidden">
-            <div class="absolute inset-0 z-0">
-                <img class="w-full h-full object-cover" alt="cinematic background"
-                    src="https://image.tmdb.org/t/p/original/8b8R8l88Qje9dnbOE6PY0Q8tyMD.jpg" />
-                <div class="absolute inset-0 hero-gradient"></div>
+    <div id="filtersPanel" class="fixed top-20 right-4 w-72 bg-surface-container rounded-xl shadow-xl z-40 p-4 hidden">
+        <h3 class="font-bold mb-2">Filters</h3>
+        <div class="mb-2"><label class="text-xs">Genre</label><select id="genreFilter"
+                class="w-full bg-surface-container-high rounded p-1 text-sm">
+                <option value="">All</option>
+                <option value="28">Action</option>
+                <option value="35">Comedy</option>
+                <option value="18">Drama</option>
+                <option value="27">Horror</option>
+                <option value="10749">Romance</option>
+            </select></div>
+        <div class="mb-2"><label class="text-xs">Year</label><input type="number" id="yearFilter" placeholder="2024"
+                class="w-full bg-surface-container-high rounded p-1 text-sm"></div>
+        <div class="mb-2"><label class="text-xs">Min Rating</label><input type="number" step="0.1" id="ratingFilter"
+                placeholder="7.0" class="w-full bg-surface-container-high rounded p-1 text-sm"></div>
+        <div class="mb-2"><label class="text-xs">Language</label><select id="langFilter"
+                class="w-full bg-surface-container-high rounded p-1 text-sm">
+                <option value="">Any</option>
+                <option value="en">English</option>
+                <option value="bn">Bengali</option>
+                <option value="hi">Hindi</option>
+                <option value="ja">Japanese</option>
+                <option value="ko">Korean</option>
+            </select></div>
+        <button id="applyFiltersBtn"
+            class="bg-primary-container text-white rounded-full px-4 py-1 text-sm w-full mt-2">Apply</button>
+    </div>
+
+    <main class="pt-24 px-4 md:px-8">
+        <div class="flex flex-col lg:flex-row gap-8">
+            <div class="flex-1">
+                <div id="movieGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8"></div>
+                <div id="scrollSentinel" class="h-10 w-full"></div>
             </div>
-            <div class="relative z-10 px-4 md:px-16 max-w-4xl">
-                <h1 class="text-5xl md:text-7xl font-black font-headline tracking-tighter mb-6 leading-none">
-                    FREE MOVIE <br /><span class="text-[#E50914]">STREAMING</span>
-                </h1>
-                <p class="text-on-surface-variant text-lg md:text-xl max-w-xl mb-8">
-                    Watch released & upcoming movies from all languages. Sorted by rating. Free on Bilibili.
-                </p>
-            </div>
-        </section>
-
-        <!-- Content Grid Section -->
-        <section class="px-4 md:px-8 -mt-24 relative z-20 space-y-24">
-            <div class="flex flex-col lg:flex-row gap-8">
-                <!-- Movies Grid with Tabs -->
-                <div class="flex-1">
-                    <!-- Tab Buttons -->
-                    <div class="flex gap-4 mb-6">
-                        <button id="tabReleasedBtn"
-                            class="px-6 py-2 rounded-full font-bold text-sm tab-active transition-all">Released (Now
-                            Playing)</button>
-                        <button id="tabUpcomingBtn"
-                            class="px-6 py-2 rounded-full font-bold text-sm tab-inactive transition-all">Upcoming</button>
-                    </div>
-
-                    <!-- Released Movies Container -->
-                    <div id="releasedContainer">
-                        <div id="releasedGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
-                            <div class="col-span-full text-center py-10 text-on-surface-variant">Loading released
-                                movies...</div>
-                        </div>
-                        <div class="flex justify-center mt-8">
-                            <button id="loadMoreReleasedBtn"
-                                class="px-12 py-4 bg-surface-container-highest/20 hover:bg-surface-container-highest/40 text-on-surface font-black uppercase tracking-[0.3em] rounded border border-outline-variant/30 transition-all">
-                                Load More Released
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Upcoming Movies Container (hidden initially) -->
-                    <div id="upcomingContainer" class="hidden">
-                        <div id="upcomingGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 md:gap-8">
-                            <div class="col-span-full text-center py-10 text-on-surface-variant">Loading upcoming
-                                movies...</div>
-                        </div>
-                        <div class="flex justify-center mt-8">
-                            <button id="loadMoreUpcomingBtn"
-                                class="px-12 py-4 bg-surface-container-highest/20 hover:bg-surface-container-highest/40 text-on-surface font-black uppercase tracking-[0.3em] rounded border border-outline-variant/30 transition-all">
-                                Load More Upcoming
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Live Movie News -->
-                <div class="lg:w-80 xl:w-96">
-                    <div
-                        class="bg-surface-container/60 backdrop-blur-sm rounded-2xl border border-outline-variant/20 p-5 sticky top-28">
-                        <h2 class="text-xl font-headline font-bold flex items-center gap-2 mb-4">
-                            <span class="material-symbols-outlined text-[#E50914]">newspaper</span>
-                            Movie News
-                        </h2>
-                        <div id="newsList" class="space-y-4 max-h-[500px] overflow-y-auto">
-                            <div class="text-center py-6">Loading headlines...</div>
-                        </div>
-                    </div>
+            <div class="lg:w-80 xl:w-96">
+                <div
+                    class="bg-surface-container/60 backdrop-blur-sm rounded-2xl border border-outline-variant/20 p-5 sticky top-28">
+                    <h2 class="text-xl font-headline font-bold flex items-center gap-2 mb-4"><span
+                            class="material-symbols-outlined text-[#E50914]">newspaper</span>Movie News</h2>
+                    <div id="newsList" class="space-y-4 max-h-[500px] overflow-y-auto">Loading headlines...</div>
                 </div>
             </div>
-        </section>
+        </div>
     </main>
 
-    <footer class="bg-[#0e0e0e] w-full py-12 px-8 mt-16">
-        <div class="max-w-6xl mx-auto text-center">
-            <p class="text-on-surface-variant text-xs">
-                🔍 Click the Bilibili button to search for the movie (free, no registration).<br />
-                This product uses the TMDB API but is not endorsed or certified by TMDB.<br />
-                Released: Now Playing in theaters. Upcoming: Future releases. Sorted by rating (highest first).
-            </p>
+    <div id="modalOverlay" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-close" id="closeModal">✕</div>
+            <div id="modalBody"></div>
         </div>
+    </div>
+
+    <footer class="bg-[#0e0e0e] w-full py-12 px-8 mt-16">
+        <div class="max-w-6xl mx-auto text-center text-xs text-on-surface-variant">🔍 Click the Bilibili button to
+            search for the movie (free).<br>This product uses TMDB and OMDb APIs (Bengali fallback).<br>Watchlist &
+            history saved locally.<br>Trailer button always opens YouTube search if no official trailer.</div>
     </footer>
 
     <script>
-        // ======================= TMDB API KEY =======================
-        const TMDB_API_KEY = '9d5a5eb4a5ba430d8cd2144d2e40e3c7';
-        // ==========================================================
+        // ==================== API KEYS (REPLACE WITH YOUR OWN) ====================
+        const TMDB_API_KEY = '9d5a5eb4a5ba430d8cd2144d2e40e3c7';   // <-- YOUR TMDB KEY
+        const OMDB_API_KEY = '3c956c72';            // <-- YOUR OMDb KEY (free from omdbapi.com)
+        // ========================================================================
 
         const BASE_URL = 'https://api.themoviedb.org/3';
-        const IMAGE_BASE_URL = 'https://image.tmdb.org/t/p/w500';
+        const IMAGE_BASE = 'https://image.tmdb.org/t/p/w500';
+        const NEWS_RSS = 'https://www.empireonline.com/movies/rss';
+        const RSS_PROXY = 'https://api.rss2json.com/v1/api.json?rss_url=';
 
-        const NEWS_RSS_URL = 'https://www.empireonline.com/movies/rss';
-        const RSS2JSON_PROXY = 'https://api.rss2json.com/v1/api.json?rss_url=';
+        const CACHE_EXPIRY = 30 * 60 * 1000; // 30 minutes
+        function getCached(key) { const cached = localStorage.getItem(key); if (!cached) return null; const { data, timestamp } = JSON.parse(cached); if (Date.now() - timestamp > CACHE_EXPIRY) { localStorage.removeItem(key); return null; } return data; }
+        function setCached(key, data) { localStorage.setItem(key, JSON.stringify({ data, timestamp: Date.now() })); }
 
-        // State for released movies
-        let releasedMovies = [];
-        let releasedPage = 1;
-        let releasedTotalPages = 1;
-        let isLoadingReleased = false;
+        function weightedRating(movie) {
+            const avg = movie.vote_average || 0;
+            const count = movie.vote_count || 0;
+            if (count === 0) return 0;
+            return (avg * count) / (count + 100);
+        }
 
-        // State for upcoming movies
-        let upcomingMovies = [];
-        let upcomingPage = 1;
-        let upcomingTotalPages = 1;
-        let isLoadingUpcoming = false;
+        // Normalize OMDb movie to TMDB format
+        function normalizeOMDbMovie(omdb) {
+            return {
+                id: omdb.imdbID,
+                title: omdb.Title,
+                release_date: omdb.Year ? `${omdb.Year}-01-01` : null,
+                vote_average: parseFloat(omdb.imdbRating) || 0,
+                vote_count: 0,
+                overview: omdb.Plot || 'No description available.',
+                poster_path: omdb.Poster !== 'N/A' ? omdb.Poster : null,
+                original_language: 'bn',
+                source: 'IMDb'
+            };
+        }
 
-        let currentTab = 'released'; // 'released' or 'upcoming'
+        // Fetch from OMDb by title (returns array of normalized movies)
+        async function fetchOMDbByTitle(title) {
+            if (!OMDB_API_KEY || OMDB_API_KEY === 'your_omdb_api_key_here') return [];
+            const cacheKey = `omdb_${title}`;
+            const cached = getCached(cacheKey);
+            if (cached) return cached;
+            const searchUrl = `https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&s=${encodeURIComponent(title)}&type=movie`;
+            const searchRes = await fetch(searchUrl);
+            const searchData = await searchRes.json();
+            if (searchData.Response === 'True' && searchData.Search) {
+                const detailed = await Promise.all(searchData.Search.slice(0, 8).map(async (item) => {
+                    const detailUrl = `https://www.omdbapi.com/?apikey=${OMDB_API_KEY}&i=${item.imdbID}`;
+                    const detailRes = await fetch(detailUrl);
+                    const detail = await detailRes.json();
+                    return normalizeOMDbMovie(detail);
+                }));
+                setCached(cacheKey, detailed);
+                return detailed;
+            }
+            return [];
+        }
+
+        // Fetch TMDB with caching
+        async function fetchTMDB(endpoint, params = {}, useCache = true) {
+            const cacheKey = `tmdb_${endpoint}_${JSON.stringify(params)}`;
+            if (useCache) {
+                const cached = getCached(cacheKey);
+                if (cached) return cached;
+            }
+            const url = new URL(`${BASE_URL}/movie/${endpoint}`);
+            url.searchParams.append('api_key', TMDB_API_KEY);
+            url.searchParams.append('page', params.page || 1);
+            if (params.with_genres) url.searchParams.append('with_genres', params.with_genres);
+            if (params.primary_release_year) url.searchParams.append('primary_release_year', params.primary_release_year);
+            if (params['vote_average.gte']) url.searchParams.append('vote_average.gte', params['vote_average.gte']);
+            if (params.with_original_language) url.searchParams.append('with_original_language', params.with_original_language);
+            const res = await fetch(url);
+            const data = await res.json();
+            if (useCache) setCached(cacheKey, data);
+            return data;
+        }
+
+        // Main loader (Released / Upcoming)
+        async function loadMoviesForTab(tab, page = 1, filters = {}) {
+            if (isLoading) return { movies: [], totalPages: 1 };
+            isLoading = true;
+            try {
+                let tmdbData = await fetchTMDB(tab === 'released' ? 'now_playing' : 'upcoming', { ...filters, page }, true);
+                let movies = tmdbData.results || [];
+                let totalPages = tmdbData.total_pages;
+                // If Bengali filter and TMDB results low, supplement with OMDb
+                if (filters.with_original_language === 'bn' && movies.length < 10) {
+                    const omdbMovies = await fetchOMDbByTitle('bengali movie');
+                    const existingTitles = new Set(movies.map(m => m.title.toLowerCase()));
+                    for (const omdb of omdbMovies) {
+                        if (!existingTitles.has(omdb.title.toLowerCase())) {
+                            movies.push(omdb);
+                            existingTitles.add(omdb.title.toLowerCase());
+                        }
+                    }
+                }
+                movies.sort((a, b) => weightedRating(b) - weightedRating(a));
+                return { movies, totalPages };
+            } catch (e) { console.error(e); return { movies: [], totalPages: 1 }; }
+            finally { isLoading = false; }
+        }
+
+        // Search
+        async function searchMovies(query, page = 1) {
+            if (isLoading) return { results: [], totalPages: 1 };
+            isLoading = true;
+            try {
+                const url = `${BASE_URL}/search/movie?api_key=${TMDB_API_KEY}&query=${encodeURIComponent(query)}&page=${page}`;
+                const res = await fetch(url);
+                const data = await res.json();
+                let movies = data.results || [];
+                if (currentLang === 'bn' && movies.length < 10) {
+                    const omdbMovies = await fetchOMDbByTitle(query);
+                    const existingTitles = new Set(movies.map(m => m.title.toLowerCase()));
+                    for (const omdb of omdbMovies) {
+                        if (!existingTitles.has(omdb.title.toLowerCase())) {
+                            movies.push(omdb);
+                            existingTitles.add(omdb.title.toLowerCase());
+                        }
+                    }
+                }
+                return { results: movies, totalPages: data.total_pages };
+            } catch (e) { console.error(e); return { results: [], totalPages: 1 }; }
+            finally { isLoading = false; }
+        }
+
+        // ---------- UI State ----------
+        let currentTab = 'released';
+        let releasedMovies = [], upcomingMovies = [], watchlist = [], history = [];
+        let releasedPage = 1, upcomingPage = 1, searchPage = 1, currentSearchQuery = '';
+        let releasedTotalPages = 1, upcomingTotalPages = 1, searchTotalPages = 1;
+        let isLoading = false;
+        let currentGenre = '', currentYear = '', currentRating = '', currentLang = '';
 
         // DOM elements
-        const releasedContainer = document.getElementById('releasedContainer');
-        const upcomingContainer = document.getElementById('upcomingContainer');
-        const releasedGrid = document.getElementById('releasedGrid');
-        const upcomingGrid = document.getElementById('upcomingGrid');
-        const tabReleasedBtn = document.getElementById('tabReleasedBtn');
-        const tabUpcomingBtn = document.getElementById('tabUpcomingBtn');
-        const loadMoreReleasedBtn = document.getElementById('loadMoreReleasedBtn');
-        const loadMoreUpcomingBtn = document.getElementById('loadMoreUpcomingBtn');
-        const manualRefreshBtn = document.getElementById('manualRefreshBtn');
-        const newsListDiv = document.getElementById('newsList');
-        const liveClockSpan = document.getElementById('liveClock');
+        const movieGrid = document.getElementById('movieGrid');
+        const releasedTabBtn = document.getElementById('tabReleasedBtn');
+        const upcomingTabBtn = document.getElementById('tabUpcomingBtn');
+        const watchlistTabBtn = document.getElementById('tabWatchlistBtn');
+        const refreshBtn = document.getElementById('manualRefreshBtn');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const filterBtn = document.getElementById('filterBtn');
+        const filtersPanel = document.getElementById('filtersPanel');
+        const applyFiltersBtn = document.getElementById('applyFiltersBtn');
+        const themeToggle = document.getElementById('themeToggle');
+        const bengaliModeBtn = document.getElementById('bengaliModeBtn');
+        const scrollSentinel = document.getElementById('scrollSentinel');
+        const modalOverlay = document.getElementById('modalOverlay');
+        const modalBody = document.getElementById('modalBody');
+        const closeModal = document.getElementById('closeModal');
 
-        // Live Clock
-        function updateClock() {
-            const now = new Date();
-            liveClockSpan.textContent = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        // Watchlist / history
+        function loadWatchlist() { const stored = localStorage.getItem('cinematic_watchlist'); watchlist = stored ? JSON.parse(stored) : []; }
+        function saveWatchlist() { localStorage.setItem('cinematic_watchlist', JSON.stringify(watchlist)); }
+        function toggleWatchlist(movie) {
+            const exists = watchlist.some(m => m.id === movie.id);
+            if (exists) watchlist = watchlist.filter(m => m.id !== movie.id);
+            else watchlist.push(movie);
+            saveWatchlist();
+            renderCurrentView();
         }
-        setInterval(updateClock, 1000);
-        updateClock();
-
-        // ======================= BILIBILI LINK =======================
-        function openBilibili(title) {
-            const query = encodeURIComponent(title);
-            window.open(`https://search.bilibili.com/all?keyword=${query}`, '_blank', 'noopener,noreferrer');
-        }
-
-        // Language name mapping
-        const languageNames = {
-            'bn': 'Bengali', 'hi': 'Hindi', 'te': 'Telugu', 'ta': 'Tamil', 'ml': 'Malayalam',
-            'kn': 'Kannada', 'pa': 'Punjabi', 'en': 'English', 'ja': 'Japanese', 'ko': 'Korean',
-            'fr': 'French', 'es': 'Spanish', 'de': 'German', 'it': 'Italian', 'zh': 'Chinese'
-        };
-        function getLanguageDisplay(langCode) {
-            return languageNames[langCode] || langCode.toUpperCase();
+        function addToHistory(movieId) {
+            let hist = JSON.parse(localStorage.getItem('cinematic_history') || '[]');
+            hist = [movieId, ...hist.filter(id => id !== movieId)].slice(0, 20);
+            localStorage.setItem('cinematic_history', JSON.stringify(hist));
         }
 
         // Create movie card
         function createMovieCard(movie) {
-            const posterPath = movie.poster_path ? `${IMAGE_BASE_URL}${movie.poster_path}` : 'https://via.placeholder.com/300x450?text=No+Poster';
+            const poster = movie.poster_path ? (movie.poster_path.startsWith('http') ? movie.poster_path : IMAGE_BASE + movie.poster_path) : 'https://via.placeholder.com/300x450?text=No+Poster';
             const title = movie.title;
             const year = movie.release_date ? movie.release_date.split('-')[0] : 'N/A';
             const rating = movie.vote_average ? movie.vote_average.toFixed(1) : '?';
-            const overview = movie.overview || 'No description available.';
-            const lang = getLanguageDisplay(movie.original_language);
-
-            const card = document.createElement('div');
-            card.className = 'card-parent group relative aspect-[2/3] rounded-xl overflow-hidden bg-surface-container shadow-2xl transition-all duration-500 hover:z-30 hover:-translate-y-2';
-            card.innerHTML = `
-      <img src="${posterPath}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="${title}">
-      <div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-transparent to-transparent opacity-60"></div>
-      <div class="card-reveal opacity-0 translate-y-4 absolute inset-0 bg-surface-container-lowest/95 p-4 flex flex-col justify-end overflow-y-auto">
-        <div class="flex justify-between items-start mb-2">
-          <div>
-            <span class="text-xs text-[#E50914] font-bold">${year}</span>
-            <span class="lang-badge">${lang}</span>
+            const lang = (movie.original_language || 'en').toUpperCase();
+            const isInWatchlist = watchlist.some(m => m.id === movie.id);
+            const source = movie.source === 'IMDb' ? 'IMDb' : 'TMDB';
+            const cardDiv = document.createElement('div');
+            cardDiv.className = 'card-parent group relative aspect-[2/3] rounded-xl overflow-hidden bg-surface-container shadow-2xl transition-all duration-500 hover:z-30 hover:-translate-y-2';
+            cardDiv.innerHTML = `
+        <img src="${poster}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110" alt="${title}">
+        <div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-transparent to-transparent opacity-60"></div>
+        <div class="card-reveal opacity-0 translate-y-4 absolute inset-0 bg-surface-container-lowest/95 p-4 flex flex-col justify-end overflow-y-auto">
+          <div class="flex justify-between items-start mb-2">
+            <div><span class="text-xs text-[#E50914] font-bold">${year}</span><span class="lang-badge">${lang}</span><span class="source-badge ${source === 'IMDb' ? 'imdb' : ''}">${source}</span></div>
+            <div class="flex items-center gap-1 text-yellow-500"><span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">star</span><span class="text-xs font-bold">${rating}</span></div>
           </div>
-          <div class="flex items-center gap-1 text-yellow-500">
-            <span class="material-symbols-outlined text-xs" style="font-variation-settings: 'FILL' 1;">star</span>
-            <span class="text-xs font-bold">${rating}</span>
+          <h3 class="text-base font-headline font-black mb-1 leading-tight">${title}</h3>
+          <p class="text-xs text-on-surface-variant mb-3 line-clamp-2">${movie.overview ? movie.overview.substring(0, 80) : 'No description'}...</p>
+          <div class="flex gap-2 mt-1">
+            <button class="watchlist-btn app-btn flex-1 text-center py-1.5 text-xs font-bold rounded-full bg-surface-container-high text-on-surface border border-outline-variant/30 hover:bg-primary-container hover:text-white transition" data-id="${movie.id}" data-title="${title}">${isInWatchlist ? '❤️ In Watchlist' : '➕ Watchlist'}</button>
+            <button class="bilibili-btn app-btn flex-1 text-center py-1.5 text-xs font-bold rounded-full bg-primary-container text-white border border-primary-container/50 hover:bg-[#e50914] transition" data-title="${title}">🎬 Bilibili <span class="free-badge">FREE</span></button>
           </div>
         </div>
-        <h3 class="text-base font-headline font-black mb-1 leading-tight">${title}</h3>
-        <p class="text-xs text-on-surface-variant mb-3 line-clamp-2">${overview.substring(0, 80)}...</p>
-        <button onclick="openBilibili('${title.replace(/'/g, "\\'")}')" class="app-btn w-full text-center py-2 text-sm font-bold rounded-full bg-primary-container text-white border border-primary-container/50 hover:bg-[#e50914] transition">
-          🎬 Watch on Bilibili <span class="free-badge">FREE</span>
-        </button>
-      </div>
-    `;
-            return card;
+      `;
+            cardDiv.querySelector('.watchlist-btn').addEventListener('click', (e) => { e.stopPropagation(); toggleWatchlist(movie); });
+            cardDiv.querySelector('.bilibili-btn').addEventListener('click', (e) => { e.stopPropagation(); window.open(`https://search.bilibili.com/all?keyword=${encodeURIComponent(title)}`, '_blank'); });
+            cardDiv.addEventListener('click', () => showMovieDetails(movie.id));
+            return cardDiv;
         }
 
-        window.openBilibili = openBilibili;
-
-        // Render released movies sorted by rating
-        function renderReleased() {
-            const sorted = [...releasedMovies].sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0));
-            releasedGrid.innerHTML = '';
-            if (sorted.length === 0) {
-                releasedGrid.innerHTML = '<div class="col-span-full text-center py-10">No released movies found.</div>';
-                return;
-            }
-            sorted.forEach(movie => releasedGrid.appendChild(createMovieCard(movie)));
+        function renderMovies(movies, append = false) {
+            if (!append) movieGrid.innerHTML = '';
+            if (!movies.length) { if (!append) movieGrid.innerHTML = '<div class="col-span-full text-center py-10">No movies found.</div>'; return; }
+            const sorted = [...movies].sort((a, b) => weightedRating(b) - weightedRating(a));
+            sorted.forEach(m => movieGrid.appendChild(createMovieCard(m)));
         }
 
-        // Render upcoming movies sorted by rating
-        function renderUpcoming() {
-            const sorted = [...upcomingMovies].sort((a, b) => (b.vote_average || 0) - (a.vote_average || 0));
-            upcomingGrid.innerHTML = '';
-            if (sorted.length === 0) {
-                upcomingGrid.innerHTML = '<div class="col-span-full text-center py-10">No upcoming movies found.</div>';
-                return;
-            }
-            sorted.forEach(movie => upcomingGrid.appendChild(createMovieCard(movie)));
-        }
-
-        // Fetch released movies (now_playing)
-        async function fetchReleased(page = 1, append = true) {
-            if (isLoadingReleased) return;
-            isLoadingReleased = true;
-            loadMoreReleasedBtn.disabled = true;
-            loadMoreReleasedBtn.textContent = 'Loading...';
-
-            try {
-                const url = `${BASE_URL}/movie/now_playing?api_key=${TMDB_API_KEY}&language=en-US&page=${page}`;
-                const res = await fetch(url);
-                const data = await res.json();
-                const movies = data.results || [];
-
-                if (append) {
-                    releasedMovies = [...releasedMovies, ...movies];
-                } else {
-                    releasedMovies = movies;
-                    releasedPage = 1;
-                }
-                releasedTotalPages = data.total_pages;
-
-                renderReleased();
-            } catch (err) {
-                console.error('Released fetch error:', err);
-                if (!append) releasedGrid.innerHTML = '<div class="col-span-full text-center py-10">Failed to load released movies.</div>';
-            } finally {
-                isLoadingReleased = false;
-                loadMoreReleasedBtn.disabled = false;
-                if (releasedPage >= releasedTotalPages) {
-                    loadMoreReleasedBtn.disabled = true;
-                    loadMoreReleasedBtn.textContent = 'No More';
-                } else {
-                    loadMoreReleasedBtn.textContent = 'Load More Released';
-                }
-            }
-        }
-
-        // Fetch upcoming movies (upcoming)
-        async function fetchUpcoming(page = 1, append = true) {
-            if (isLoadingUpcoming) return;
-            isLoadingUpcoming = true;
-            loadMoreUpcomingBtn.disabled = true;
-            loadMoreUpcomingBtn.textContent = 'Loading...';
-
-            try {
-                const url = `${BASE_URL}/movie/upcoming?api_key=${TMDB_API_KEY}&language=en-US&page=${page}`;
-                const res = await fetch(url);
-                const data = await res.json();
-                const movies = data.results || [];
-
-                if (append) {
-                    upcomingMovies = [...upcomingMovies, ...movies];
-                } else {
-                    upcomingMovies = movies;
-                    upcomingPage = 1;
-                }
-                upcomingTotalPages = data.total_pages;
-
-                renderUpcoming();
-            } catch (err) {
-                console.error('Upcoming fetch error:', err);
-                if (!append) upcomingGrid.innerHTML = '<div class="col-span-full text-center py-10">Failed to load upcoming movies.</div>';
-            } finally {
-                isLoadingUpcoming = false;
-                loadMoreUpcomingBtn.disabled = false;
-                if (upcomingPage >= upcomingTotalPages) {
-                    loadMoreUpcomingBtn.disabled = true;
-                    loadMoreUpcomingBtn.textContent = 'No More';
-                } else {
-                    loadMoreUpcomingBtn.textContent = 'Load More Upcoming';
-                }
-            }
-        }
-
-        // Switch tab
-        function switchTab(tab) {
-            currentTab = tab;
-            if (tab === 'released') {
-                releasedContainer.classList.remove('hidden');
-                upcomingContainer.classList.add('hidden');
-                tabReleasedBtn.classList.add('tab-active');
-                tabReleasedBtn.classList.remove('tab-inactive');
-                tabUpcomingBtn.classList.add('tab-inactive');
-                tabUpcomingBtn.classList.remove('tab-active');
-                // If no movies loaded yet, load them
-                if (releasedMovies.length === 0) fetchReleased(1, false);
-            } else {
-                releasedContainer.classList.add('hidden');
-                upcomingContainer.classList.remove('hidden');
-                tabUpcomingBtn.classList.add('tab-active');
-                tabUpcomingBtn.classList.remove('tab-inactive');
-                tabReleasedBtn.classList.add('tab-inactive');
-                tabReleasedBtn.classList.remove('tab-active');
-                if (upcomingMovies.length === 0) fetchUpcoming(1, false);
-            }
-        }
-
-        // Load more for released
-        function loadMoreReleased() {
-            if (releasedPage < releasedTotalPages && !isLoadingReleased) {
+        async function loadMore() {
+            if (isLoading) return;
+            if (currentTab === 'released') {
+                if (releasedPage > releasedTotalPages) return;
+                const { movies, totalPages } = await loadMoviesForTab('released', releasedPage, buildFilterParams());
+                releasedMovies.push(...movies);
+                releasedTotalPages = totalPages;
+                renderMovies(releasedMovies, true);
                 releasedPage++;
-                fetchReleased(releasedPage, true);
-            }
-        }
-
-        // Load more for upcoming
-        function loadMoreUpcoming() {
-            if (upcomingPage < upcomingTotalPages && !isLoadingUpcoming) {
+            } else if (currentTab === 'upcoming') {
+                if (upcomingPage > upcomingTotalPages) return;
+                const { movies, totalPages } = await loadMoviesForTab('upcoming', upcomingPage, buildFilterParams());
+                upcomingMovies.push(...movies);
+                upcomingTotalPages = totalPages;
+                renderMovies(upcomingMovies, true);
                 upcomingPage++;
-                fetchUpcoming(upcomingPage, true);
+            } else if (currentTab === 'search' && currentSearchQuery) {
+                if (searchPage > searchTotalPages) return;
+                const { results, totalPages } = await searchMovies(currentSearchQuery, searchPage);
+                if (searchPage === 1) window.searchResults = results;
+                else window.searchResults.push(...results);
+                searchTotalPages = totalPages;
+                renderMovies(window.searchResults, true);
+                searchPage++;
+            } else if (currentTab === 'watchlist') {
+                renderMovies(watchlist, false);
+                isLoading = false;
+                return;
             }
         }
 
-        // Refresh both tabs and news
-        async function refreshAll() {
-            // Reset released
-            releasedMovies = [];
-            releasedPage = 1;
-            releasedTotalPages = 1;
-            // Reset upcoming
-            upcomingMovies = [];
-            upcomingPage = 1;
-            upcomingTotalPages = 1;
-
-            // Reload current tab
-            if (currentTab === 'released') {
-                await fetchReleased(1, false);
-            } else {
-                await fetchUpcoming(1, false);
-            }
-            // Preload the other tab in background (reset and load)
-            if (currentTab === 'released') {
-                fetchUpcoming(1, false);
-            } else {
-                fetchReleased(1, false);
-            }
-            await fetchNews();
+        function buildFilterParams() {
+            const params = {};
+            if (currentGenre) params.with_genres = currentGenre;
+            if (currentYear) params.primary_release_year = currentYear;
+            if (currentRating) params['vote_average.gte'] = parseFloat(currentRating);
+            if (currentLang) params.with_original_language = currentLang;
+            return params;
         }
 
-        // News fetching
+        function renderCurrentView() {
+            if (currentTab === 'released') {
+                releasedPage = 1; releasedMovies = []; releasedTotalPages = 1; loadMore();
+            } else if (currentTab === 'upcoming') {
+                upcomingPage = 1; upcomingMovies = []; upcomingTotalPages = 1; loadMore();
+            } else if (currentTab === 'search' && currentSearchQuery) {
+                searchPage = 1; window.searchResults = []; searchTotalPages = 1; loadMore();
+            } else if (currentTab === 'watchlist') {
+                renderMovies(watchlist, false);
+            }
+        }
+
+        async function showMovieDetails(id) {
+            addToHistory(id);
+            const url = `${BASE_URL}/movie/${id}?api_key=${TMDB_API_KEY}&append_to_response=credits,videos,recommendations`;
+            const res = await fetch(url);
+            const details = await res.json();
+            const trailer = details.videos?.results?.find(v => v.type === 'Trailer' && v.site === 'YouTube');
+            // Always provide a trailer button: either the official one or a YouTube search fallback
+            const trailerUrl = trailer ? `https://www.youtube.com/watch?v=${trailer.key}` : `https://www.youtube.com/results?search_query=${encodeURIComponent(details.title + ' trailer')}`;
+            const cast = details.credits?.cast?.slice(0, 6).map(c => c.name).join(', ') || 'N/A';
+            const recommendations = details.recommendations?.results?.slice(0, 4) || [];
+            modalBody.innerHTML = `
+        <div class="flex flex-col md:flex-row gap-4">
+          <img src="${details.poster_path ? IMAGE_BASE + details.poster_path : 'https://via.placeholder.com/300x450'}" class="w-48 rounded">
+          <div>
+            <h2 class="text-2xl font-bold">${details.title}</h2>
+            <p class="text-sm text-on-surface-variant">${details.release_date?.split('-')[0]} | ${details.runtime} min | ⭐ ${details.vote_average?.toFixed(1)}</p>
+            <p class="mt-2">${details.overview}</p>
+            <p class="mt-2 text-sm"><strong>Cast:</strong> ${cast}</p>
+            <a href="${trailerUrl}" target="_blank" class="inline-block mt-3 bg-primary-container text-white rounded-full px-4 py-2 text-sm">🎬 Watch Trailer</a>
+          </div>
+        </div>
+        ${recommendations.length ? `<div class="mt-6"><h3 class="font-bold">You might also like:</h3><div class="flex flex-wrap gap-2 mt-2">${recommendations.map(rec => `<button class="rec-btn text-sm bg-surface-container-high rounded-full px-3 py-1" data-id="${rec.id}">${rec.title}</button>`).join('')}</div></div>` : ''}
+      `;
+            modalOverlay.style.display = 'flex';
+            document.querySelectorAll('.rec-btn').forEach(btn => btn.addEventListener('click', (e) => showMovieDetails(parseInt(btn.dataset.id))));
+        }
+
         async function fetchNews() {
             try {
-                const proxyUrl = `${RSS2JSON_PROXY}${encodeURIComponent(NEWS_RSS_URL)}`;
-                const response = await fetch(proxyUrl);
-                const data = await response.json();
+                const res = await fetch(`${RSS_PROXY}${encodeURIComponent(NEWS_RSS)}`);
+                const data = await res.json();
                 if (data.status === 'ok' && data.items) {
-                    const items = data.items.slice(0, 6);
-                    newsListDiv.innerHTML = '';
-                    items.forEach(item => {
-                        const newsItem = document.createElement('div');
-                        newsItem.className = 'border-b border-outline-variant/20 pb-3 last:border-0';
-                        newsItem.innerHTML = `
-            <a href="${item.link}" target="_blank" rel="noopener noreferrer" class="block hover:opacity-80">
-              <h4 class="text-sm font-semibold leading-tight">${item.title}</h4>
-              <p class="text-xs text-on-surface-variant mt-1">${new Date(item.pubDate).toLocaleDateString()}</p>
-            </a>
-          `;
-                        newsListDiv.appendChild(newsItem);
-                    });
+                    const newsDiv = document.getElementById('newsList');
+                    newsDiv.innerHTML = data.items.slice(0, 6).map(item => `<div class="border-b border-outline-variant/20 pb-3"><a href="${item.link}" target="_blank" class="hover:opacity-80"><h4 class="text-sm font-semibold">${item.title}</h4><p class="text-xs text-on-surface-variant">${new Date(item.pubDate).toLocaleDateString()}</p></a></div>`).join('');
                 }
-            } catch (err) {
-                console.error('News error:', err);
-                newsListDiv.innerHTML = '<div class="text-xs">Could not load news.</div>';
-            }
+            } catch (e) { console.error(e); }
+        }
+
+        // Observer for infinite scroll
+        const observer = new IntersectionObserver(entries => { if (entries[0].isIntersecting && !isLoading) loadMore(); });
+        observer.observe(scrollSentinel);
+
+        function setActiveTab(tab) {
+            currentTab = tab;
+            releasedTabBtn.className = tab === 'released' ? 'tab-active px-4 py-1 rounded-full text-sm font-bold' : 'tab-inactive px-4 py-1 rounded-full text-sm font-bold';
+            upcomingTabBtn.className = tab === 'upcoming' ? 'tab-active px-4 py-1 rounded-full text-sm font-bold' : 'tab-inactive px-4 py-1 rounded-full text-sm font-bold';
+            watchlistTabBtn.className = tab === 'watchlist' ? 'tab-active px-4 py-1 rounded-full text-sm font-bold' : 'tab-inactive px-4 py-1 rounded-full text-sm font-bold';
+            movieGrid.innerHTML = '';
+            renderCurrentView();
+        }
+
+        function performSearch() {
+            const query = searchInput.value.trim();
+            if (!query) return;
+            currentSearchQuery = query;
+            currentTab = 'search';
+            setActiveTab('search');
+        }
+
+        function applyFilters() {
+            currentGenre = document.getElementById('genreFilter').value;
+            currentYear = document.getElementById('yearFilter').value;
+            currentRating = document.getElementById('ratingFilter').value;
+            currentLang = document.getElementById('langFilter').value;
+            filtersPanel.classList.add('hidden');
+            renderCurrentView();
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('light');
+            localStorage.setItem('theme', document.body.classList.contains('light') ? 'light' : 'dark');
+            themeToggle.innerHTML = `<span class="material-symbols-outlined">${document.body.classList.contains('light') ? 'light_mode' : 'dark_mode'}</span>`;
+        }
+
+        function toggleBengaliMode() {
+            const langSelect = document.getElementById('langFilter');
+            if (langSelect.value === 'bn') langSelect.value = '';
+            else langSelect.value = 'bn';
+            applyFilters();
         }
 
         // Event listeners
-        tabReleasedBtn.addEventListener('click', () => switchTab('released'));
-        tabUpcomingBtn.addEventListener('click', () => switchTab('upcoming'));
-        loadMoreReleasedBtn.addEventListener('click', loadMoreReleased);
-        loadMoreUpcomingBtn.addEventListener('click', loadMoreUpcoming);
-        manualRefreshBtn.addEventListener('click', refreshAll);
+        releasedTabBtn.addEventListener('click', () => setActiveTab('released'));
+        upcomingTabBtn.addEventListener('click', () => setActiveTab('upcoming'));
+        watchlistTabBtn.addEventListener('click', () => setActiveTab('watchlist'));
+        refreshBtn.addEventListener('click', () => renderCurrentView());
+        searchBtn.addEventListener('click', performSearch);
+        searchInput.addEventListener('keypress', e => { if (e.key === 'Enter') performSearch(); });
+        filterBtn.addEventListener('click', () => filtersPanel.classList.toggle('hidden'));
+        applyFiltersBtn.addEventListener('click', applyFilters);
+        themeToggle.addEventListener('click', toggleTheme);
+        bengaliModeBtn.addEventListener('click', toggleBengaliMode);
+        closeModal.addEventListener('click', () => modalOverlay.style.display = 'none');
+        modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) modalOverlay.style.display = 'none'; });
 
-        // Auto-refresh movies every 30 minutes (reload current tab)
-        setInterval(() => {
-            if (currentTab === 'released') {
-                releasedMovies = [];
-                releasedPage = 1;
-                releasedTotalPages = 1;
-                fetchReleased(1, false);
-            } else {
-                upcomingMovies = [];
-                upcomingPage = 1;
-                upcomingTotalPages = 1;
-                fetchUpcoming(1, false);
-            }
-        }, 30 * 60 * 1000);
-        setInterval(fetchNews, 10 * 60 * 1000);
-
-        // Initial load
-        fetchReleased(1, false);
-        fetchUpcoming(1, false); // preload in background
+        // Initialise
+        loadWatchlist();
+        if (localStorage.getItem('theme') === 'light') document.body.classList.add('light');
+        setActiveTab('released');
         fetchNews();
+        setInterval(fetchNews, 10 * 60 * 1000);
     </script>
 </body>
 
